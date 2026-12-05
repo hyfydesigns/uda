@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f6f1fb;
+  --color-brand-100: #ece1f6;
+  --color-brand-200: #d7c0ec;
+  --color-brand-300: #b993dc;
+  --color-brand-400: #9564c6;
+  --color-brand-500: #7440ab;
+  --color-brand-600: #5d2d90;
+  --color-brand-700: #4b2077;
+  --color-brand-800: #3a185d;
+  --color-brand-900: #261040;
+  --color-brand-950: #170827;
+  --color-gold-100: #fbf2de;
+  --color-gold-300: #ecc977;
+  --color-gold-400: #e0b153;
+  --color-gold-500: #cf9632;
+  --color-gold-600: #a97422;
+  --color-sand: #faf6ee;
+  --color-ink: #1d1626;
+  --color-royal: #1f3fd1;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+.prose-site p {
+  margin-bottom: 1.1em;
+  line-height: 1.8;
+}
+.prose-site p:last-child {
+  margin-bottom: 0;
+}
+
+/* Decorative band inspired by the association logo ring */
+.ring-band {
+  background-image: linear-gradient(90deg, var(--color-brand-700), var(--color-royal), var(--color-brand-700));
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-brand-700;
+}
+@utility btn-gold {
+  @apply btn bg-gold-400 text-brand-950 hover:bg-gold-300 focus-visible:outline-gold-500;
+}
+@utility btn-outline {
+  @apply btn border border-current hover:bg-white/10;
+}
+@utility container-site {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.2em] text-gold-600 uppercase;
+}
+@utility heading-xl {
+  @apply font-display text-3xl font-bold tracking-tight text-brand-900 sm:text-4xl;
+}
+
+/* Admin form controls */
+@utility input {
+  @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-slate-700;
+}
+@utility card {
+  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6;
+}
+@utility abtn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-60;
+}
+@utility abtn-primary {
+  @apply abtn bg-brand-700 text-white hover:bg-brand-800;
+}
+@utility abtn-secondary {
+  @apply abtn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+}
+@utility abtn-danger {
+  @apply abtn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+}
