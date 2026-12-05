@@ -1,18 +1,49 @@
 // Seeds the database with the content copied from https://uruanusa.org/ and creates the first admin.
 // Safe to re-run: it only inserts content into empty tables and never overwrites edits.
 import bcrypt from "bcryptjs";
+import readline from "node:readline";
 import { eq } from "drizzle-orm";
 import { connect } from "./db";
 import * as schema from "../src/db/schema";
 import { defaultMembers, defaultServices, defaultSettings } from "../src/lib/content-defaults";
+
+/** Asks a question in the terminal. With `hidden`, typed characters are not shown. */
+function ask(question: string, hidden = false): Promise<string> {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    if (hidden) {
+      const rlAny = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream };
+      rlAny._writeToOutput = (s: string) => {
+        if (s.startsWith(question)) rlAny.output.write(question);
+        else if (s.includes("\n") || s.includes("\r")) rlAny.output.write("\n");
+      };
+    }
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer.trim());
+    });
+  });
+}
 
 async function main() {
   const { db, migrate, close } = await connect();
   await migrate();
 
   // Admin user
-  const email = (process.env.ADMIN_EMAIL || "admin@uruanusa.org").toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
+  const anyUser = await db.select({ id: schema.users.id }).from(schema.users).limit(1);
+  const interactive = !anyUser.length && process.stdin.isTTY && !process.env.ADMIN_PASSWORD;
+  let email = (process.env.ADMIN_EMAIL || "admin@uruanusa.org").toLowerCase();
+  let password = process.env.ADMIN_PASSWORD;
+  if (interactive) {
+    console.log("\nCreate the first admin account.");
+    email = ((await ask(`Admin email [${email}]: `)) || email).toLowerCase();
+    for (;;) {
+      password = await ask("Admin password (min 10 characters, hidden): ", true);
+      if (password.length < 10) { console.log("Too short, try again."); continue; }
+      if ((await ask("Repeat password: ", true)) === password) break;
+      console.log("Passwords did not match, try again.");
+    }
+  }
   const existing = await db.select().from(schema.users).where(eq(schema.users.email, email));
   if (!existing.length) {
     if (!password) throw new Error("Set ADMIN_PASSWORD to create the first admin account.");
